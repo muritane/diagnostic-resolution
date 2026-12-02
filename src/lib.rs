@@ -221,3 +221,5 @@ mod tests {
         assert_eq!(evaluate(obs, c).comparison, Comparison::Conforms { residual: 4_294_967_295 });
     }
 }
+
+pub mod criterion_generation;

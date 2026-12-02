@@ -145,3 +145,45 @@ This program is another selective domain model. Its enum variants, findings, and
 A report must remain open to revision under further observations, including observations about its own inadequacy. Otherwise the proposed solution repeats the original problem at another layer.
 
 > Preserve the distinctions required for diagnosis. Make the conditions of comparison inspectable. Do not attribute unresolved uncertainty to the observed entity merely because the evaluator can produce a verdict.
+
+## 9. Criterion generation and verdict-guaranteeing evaluation
+
+The earlier experiment holds the criterion fixed while examining the distinctions lost in observation and verdict compression. This companion experiment also makes the **generation of the criterion** inspectable.
+
+For a nonnegative scalar capacity (x), consider the predicate `x >= target`. If a genuine upper bound (B) applies throughout the declared domain, the requirement (B+1) rejects every member of that domain. Alternatively, defining the target as (x+1) rejects every input without even needing to know its upper bound. Defining it as (x-1) accepts every positive input. These comparisons are arithmetically correct under their stated assumptions; they need not be justified requirements.
+
+An objective physical bound does not confer objective authority on a chosen requirement. A discrepancy can be induced by the criterion generator without changing the observation or the evaluated system. Constructing a target is not equivalent to realizing it.
+
+For a deterministic evaluator `Y = E(X)`, the mutual information `I(X;Y) = H(Y)` under a specified input distribution (because `H(Y|X) = 0`). A constant verdict therefore conveys zero bits distinguishing inputs, whether it always approves or always rejects. This concerns the verdict channel, not the information in the implementation, generated target, provenance, report, or other observations. A constant verdict may still correctly answer a narrow question for a homogeneous domain.
+
+### Executable comparison
+
+```sh
+cargo run --example criterion_generation
+cargo test --locked
+```
+
+The example uses five equally weighted, synthetic storage capacities (64, 128, 256, 512, 1024 GB). No measurements or claims about a real device are made.
+
+| Policy | Generated target | Pass rate | Verdict entropy |
+|---|---|---:|---:|
+| Fixed | 128 GB | 80% | 0.722 bits |
+| Observation-dependent | capacity + 1 GB | 0% | 0 bits |
+| Observation-dependent | capacity - 1 GB | 100% | 0 bits |
+| Above declared bound | 1024 + 1 GB | 0% | 0 bits |
+
+These are expected results for the stated fixture distribution, not population estimates. The minus-one policy is demonstrated on positive capacities; a negative storage target is rejected. An observation outside a declared bound is reported as a generation error, not silently counted as a failure. Arithmetic is widened before calculating a target or residual.
+
+The separate [criterion-generation module](src/criterion_generation.rs) preserves the policy, source, version, context and asserted justification alongside the capacity, generated target and comparison. It deliberately leaves the original diagnostic API unchanged. Its comparisons describe arithmetic conformity, not established empirical applicability. The same constant verdict can arise under a legitimate fixed requirement, so neither low entropy nor input dependence alone establishes manipulation.
+
+### Distinctions for evaluating the evaluator
+
+- **Measurement:** what does the observation actually establish?
+- **Generation:** how was the threshold produced, and which inputs affect it?
+- **Applicability and justification:** why does the requirement belong to this use-context? Who controls its revision, and under what constraints?
+- **Discrimination:** which relevant differences can change the verdict under a declared test distribution?
+- **Consequence:** what downstream operation is licensed by the verdict, and which distinctions must remain recoverable?
+
+The generation provenance is a synthetic assertion, not an authentication mechanism or a proof of relevance. Adaptive thresholds can be useful in control and planning; the pathology is not adaptivity itself but treating a verdict guaranteed by construction as independently informative about the subject. A physically infeasible target may also be a valid research objective without implying a defect in every current implementation.
+
+This extends the earlier distinction-preservation experiment and connects to the [metric validity](https://github.com/muritane/constraint_architecture/blob/main/docs/1_structural/typing_discipline.md#9-metric-validity) and [authority over threshold modification](https://github.com/muritane/constraint_architecture/blob/main/docs/6_governance/governance_layer.md) work. It is a small counterexample, not a universal metric of evaluator quality.
